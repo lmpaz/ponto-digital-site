@@ -1,0 +1,14 @@
+{
+  "name": "landing-homie-basecoat",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tailwindcss -i src/input.css -o public/assets/css/app.css --minify",
+    "dev": "tailwindcss -i src/input.css -o public/assets/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "basecoat-css": "^1.4.7",
+    "tailwindcss": "^4.3.5"
+  },
+  "private": true
+}

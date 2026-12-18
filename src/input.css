@@ -1,0 +1,128 @@
+/* Tailwind 4 + Basecoat (estilo shadcn sem React) */
+@import "tailwindcss";
+@import "basecoat-css";
+
+@source "../public/**/*.html";
+@source "../public/assets/js/main.js";
+
+/* Tema do template: mesmas cores, raios e fontes */
+:root {
+  --background: oklch(0.98 0 0);
+  --foreground: oklch(0.1 0 0);
+  --card: oklch(0.99 0 0);
+  --card-foreground: oklch(0.1 0 0);
+  --popover: oklch(0.99 0 0);
+  --popover-foreground: oklch(0.1 0 0);
+  --primary: oklch(0.1 0 0);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0.1 0 0);
+  --muted: oklch(0.92 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.1 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.88 0 0);
+  --input: oklch(0.94 0 0);
+  --ring: oklch(0.1 0 0);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-background text-foreground font-sans antialiased; }
+
+/* Sombra em camadas usada nos cards do template */
+.shadow-layered {
+  box-shadow:
+    rgba(14, 63, 126, 0.04) 0 0 0 1px,
+    rgba(42, 51, 69, 0.04) 0 1px 1px -0.5px,
+    rgba(42, 51, 70, 0.04) 0 3px 3px -1.5px,
+    rgba(42, 51, 70, 0.04) 0 6px 6px -3px,
+    rgba(14, 63, 126, 0.04) 0 12px 12px -6px,
+    rgba(14, 63, 126, 0.04) 0 24px 24px -12px;
+}
+
+/* Botão pílula com preenchimento que entra da direita (header e CTA) */
+.btn-pill {
+  @apply relative inline-flex items-center gap-0 rounded-full border border-zinc-300 pl-5 pr-1 py-1 overflow-hidden cursor-pointer bg-transparent text-black;
+}
+.btn-pill::before {
+  content: "";
+  @apply absolute inset-0 rounded-full bg-black scale-x-0 origin-right transition-transform duration-300;
+}
+.btn-pill:hover::before { @apply scale-x-100; }
+.btn-pill > * { @apply relative z-10 transition-colors duration-300; }
+.btn-pill:hover > * { @apply text-white; }
+.btn-pill .icon-swap { @apply relative w-8 h-8 flex items-center justify-center; }
+.btn-pill .icon-swap svg { @apply absolute w-4 h-4 transition-opacity duration-300; }
+.btn-pill .icon-swap svg:last-child { @apply opacity-0; }
+.btn-pill:hover .icon-swap svg:first-child { @apply opacity-0; }
+.btn-pill:hover .icon-swap svg:last-child { @apply opacity-100; }
+
+/* Título do hero: letras entrando com blur e rotação */
+.char {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: char-in 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: calc(0.3s + var(--i) * 0.04s);
+}
+@keyframes char-in {
+  from { opacity: 0; transform: translateY(30px) rotateX(-45deg); filter: blur(12px); }
+}
+
+/* Entradas ao rolar */
+[data-reveal] {
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  transition-delay: var(--delay, 0s);
+}
+[data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(var(--from-y, 32px)) translateX(var(--from-x, 0)); }
+
+/* Ícones que se desenham */
+@keyframes draw-path { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.draw-icon :is(path, line, polyline, circle, rect) { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+.draw-icon.is-visible :is(path, line, polyline, circle, rect) { animation: draw-path 2s ease-out forwards; }
+
+/* Números que trocam */
+.tick { animation: tick 0.35s ease-out; }
+@keyframes tick { from { opacity: 0; transform: translateY(10px); } }
+
+/* Faixas que rolam sozinhas */
+.marquee { display: flex; width: max-content; will-change: transform; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* FAQ: borda mais escura quando aberto (Basecoat accordion) */
+.accordion.faq > details { @apply bg-card border border-border rounded-xl px-6 transition-colors; }
+.accordion.faq > details[open] { border-color: color-mix(in oklch, var(--foreground) 30%, transparent); }
+.accordion.faq > details > summary { @apply py-5 text-base font-medium; }
+.accordion.faq > details > :not(summary) { @apply pb-5 text-sm leading-relaxed text-muted-foreground; }
+
+@media (prefers-reduced-motion: reduce) {
+  .char, .tick, .draw-icon.is-visible :is(path, line, polyline, circle, rect) { animation: none; }
+  .draw-icon :is(path, line, polyline, circle, rect) { stroke-dasharray: none; stroke-dashoffset: 0; }
+  [data-reveal] { transition: none; }
+  [data-reveal]:not(.is-visible) { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Ponto: scan line e pulso no celular do hero */
+@keyframes scan { 0%,100% { top: 8%; } 50% { top: 88%; } }
+.scan-line { position: absolute; animation: scan 2.6s ease-in-out infinite; }
+@keyframes pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.pop { animation: pop 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .scan-line, .pop { animation: none; } }
+
+/* Planos: no celular mostra um plano por vez (abas acima da tabela) */
+.plan-tab { color: var(--color-slate-600); transition: background-color .2s, color .2s; }
+.plan-tab[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+@media (max-width: 767px) {
+  [data-plan-wrap][data-plan="0"] [data-col]:not([data-col="0"]),
+  [data-plan-wrap][data-plan="1"] [data-col]:not([data-col="1"]),
+  [data-plan-wrap][data-plan="2"] [data-col]:not([data-col="2"]) { display: none; }
+  [data-plan-table] td[data-col] { width: 30%; }
+}
